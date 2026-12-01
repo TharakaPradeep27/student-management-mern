@@ -1,30 +1,47 @@
 
-function StudentTable(props) {
+function StudentTable({ students, onDeleteStudent }) {
   return (
     <div className="table-container">
       <h2>Recent Students</h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Course</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {props.students.map((student) => (
-            <tr key={student.id}>
-              <td>{student.name}</td>
-              <td>{student.email}</td>
-              <td>{student.course}</td>
-              <td>{student.status}</td>
+      {students.length === 0 ? (
+        <p className="no-students">No students found.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Course</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+
+          <tbody>
+            {students.map((student) => (
+              <tr key={student.id}>
+                <td>{student.name}</td>
+                <td>{student.email}</td>
+                <td>{student.age}</td>
+                <td>{student.gender}</td>
+                <td>{student.course}</td>
+                <td>{student.status}</td>
+                <td>
+                  <button
+                    className="delete-btn"
+                    onClick={() => onDeleteStudent(student.id)}
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

@@ -1,42 +1,76 @@
 
+import { useState } from 'react';
 import './App.css';
 
 import Navbar from './components/Navbar';
 import StatsCard from './components/StatsCard';
 import StudentTable from './components/StudentTable';
-
-const students = [
-  {
-    id: 1,
-    name: "Kamal Perera",
-    email: "kamal@gmail.com",
-    course: "Computer Science",
-    status: "Active"
-  },
-  {
-    id: 2,
-    name: "Nimal Silva",
-    email: "nimal@gmail.com",
-    course: "Data Science",
-    status: "Active"
-  },
-  {
-    id: 3,
-    name: "Amali Fernando",
-    email: "amali@gmail.com",
-    course: "IT",
-    status: "Inactive"
-  },
-  {
-    id: 4,
-    name: "Sahan Jay",
-    email: "sahan@gmail.com",
-    course: "Computer Science",
-    status: "Active"
-  }
-];
+import StudentForm from './components/StudentForm';
 
 function App() {
+  const [students, setStudents] = useState([
+    {
+      id: 1,
+      name: "Kamal Perera",
+      email: "kamal@gmail.com",
+      age: 22,
+      gender: "Male",
+      course: "Computer Science",
+      status: "Active"
+    },
+    {
+      id: 2,
+      name: "Nimal Silva",
+      email: "nimal@gmail.com",
+      age: 23,
+      gender: "Male",
+      course: "Data Science",
+      status: "Active"
+    },
+    {
+      id: 3,
+      name: "Amali Fernando",
+      email: "amali@gmail.com",
+      age: 21,
+      gender: "Female",
+      course: "IT",
+      status: "Inactive"
+    },
+    {
+      id: 4,
+      name: "Sahan Jay",
+      email: "sahan@gmail.com",
+      age: 24,
+      gender: "Male",
+      course: "Computer Science",
+      status: "Active"
+    }
+  ]);
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState("All");
+
+  function handleAddStudent(newStudent) {
+    setStudents((prevStudents) => [newStudent, ...prevStudents]);
+  }
+
+  function handleDeleteStudent(studentId) {
+    setStudents((prevStudents) =>
+      prevStudents.filter((student) => student.id !== studentId)
+    );
+  }
+
+  const filteredStudents = students.filter((student) => {
+    const matchesSearch = student.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    const matchesCourse =
+      selectedCourse === "All" || student.course === selectedCourse;
+
+    return matchesSearch && matchesCourse;
+  });
+
   const totalStudents = students.length;
 
   const activeStudents = students.filter(
@@ -46,6 +80,8 @@ function App() {
   const totalCourses = new Set(
     students.map((student) => student.course)
   ).size;
+
+  const courses = [...new Set(students.map((student) => student.course))];
 
   return (
     <div className="app-container">
@@ -61,7 +97,34 @@ function App() {
           <StatsCard title="Courses" value={totalCourses} />
         </div>
 
-        <StudentTable students={students} />
+        <StudentForm onAddStudent={handleAddStudent} />
+
+        <div className="student-controls">
+          <input
+            type="text"
+            placeholder="Search by student name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            value={selectedCourse}
+            onChange={(e) => setSelectedCourse(e.target.value)}
+          >
+            <option value="All">All Courses</option>
+
+            {courses.map((course) => (
+              <option key={course} value={course}>
+                {course}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <StudentTable
+          students={filteredStudents}
+          onDeleteStudent={handleDeleteStudent}
+        />
       </main>
     </div>
   );
