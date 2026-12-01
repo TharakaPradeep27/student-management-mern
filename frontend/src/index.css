@@ -6,14 +6,10 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #f4f6f9;
-  color: #222;
+  background: #f4f6f9;
+  color: #1e293b;
 }
 
-#root {
-  min-height: 100vh;
-}
-
-h1 {
-  color: #1d4ed8;
+button {
+  cursor: pointer;
 }
