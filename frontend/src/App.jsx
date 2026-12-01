@@ -47,9 +47,29 @@ function App() {
     }
   ]);
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCourse, setSelectedCourse] = useState("All");
+
   function handleAddStudent(newStudent) {
     setStudents((prevStudents) => [newStudent, ...prevStudents]);
   }
+
+  function handleDeleteStudent(studentId) {
+    setStudents((prevStudents) =>
+      prevStudents.filter((student) => student.id !== studentId)
+    );
+  }
+
+  const filteredStudents = students.filter((student) => {
+    const matchesSearch = student.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    const matchesCourse =
+      selectedCourse === "All" || student.course === selectedCourse;
+
+    return matchesSearch && matchesCourse;
+  });
 
   const totalStudents = students.length;
 
@@ -60,6 +80,8 @@ function App() {
   const totalCourses = new Set(
     students.map((student) => student.course)
   ).size;
+
+  const courses = [...new Set(students.map((student) => student.course))];
 
   return (
     <div className="app-container">
@@ -77,7 +99,32 @@ function App() {
 
         <StudentForm onAddStudent={handleAddStudent} />
 
-        <StudentTable students={students} />
+        <div className="student-controls">
+          <input
+            type="text"
+            placeholder="Search by student name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+
+          <select
+            value={selectedCourse}
+            onChange={(e) => setSelectedCourse(e.target.value)}
+          >
+            <option value="All">All Courses</option>
+
+            {courses.map((course) => (
+              <option key={course} value={course}>
+                {course}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <StudentTable
+          students={filteredStudents}
+          onDeleteStudent={handleDeleteStudent}
+        />
       </main>
     </div>
   );

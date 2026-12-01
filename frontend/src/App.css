@@ -175,3 +175,53 @@ td {
     grid-template-columns: 1fr;
   }
 }
+.student-controls {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.student-controls input,
+.student-controls select {
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+}
+
+.student-controls input {
+  flex: 1;
+}
+
+.student-controls select {
+  min-width: 200px;
+}
+
+.delete-btn {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+
+.delete-btn:hover {
+  background: #b91c1c;
+}
+
+.no-students {
+  text-align: center;
+  padding: 30px;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .student-controls {
+    flex-direction: column;
+  }
+
+  .student-controls select {
+    width: 100%;
+  }
+}
