@@ -1,125 +1,98 @@
+
 require("dotenv").config();
 
 const express = require("express");
 const connectDB = require("./config/db");
+const Student = require("./models/Student");
 
 const app = express();
-app.use(express.json())
 
-const PORT = 5000;
+app.use(express.json());
 
-// Temporary student data
-const students = [
-  {
-    id: 1,
-    name: "Kamal Perera",
-    email: "kamal@gmail.com",
-    course: "Computer Science"
-  },
-  {
-    id: 2,
-    name: "Nimal Silva",
-    email: "nimal@gmail.com",
-    course: "Data Science"
-  },
-  {
-    id: 3,
-    name: "Amali Fernando",
-    email: "amali@gmail.com",
-    course: "IT"
-  }
-];
+const PORT = process.env.PORT || 5000;
 
-app.post("/api/students", (req, res) => {
-  const { name, email, course } = req.body;
+// GET - Get all students
+app.get("/api/students", async (req, res) => {
+  try {
+    const students = await Student.find();
 
-  // Check required fields
-  if (!name || !email || !course) {
-    return res.status(400).json({
-      message: "Name, email and course are required"
+    res.status(200).json(students);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
     });
   }
-
-  const newStudent = {
-    id: Date.now(),
-    name,
-    email,
-    course
-  };
-
-  students.push(newStudent);
-
-  res.status(201).json({
-    message: "Student added successfully",
-    student: newStudent
-  });
 });
 
-// PUT API - Update a student
-app.put("/api/students/:id", (req, res) => {
+// POST - Create a student
+app.post("/api/students", async (req, res) => {
+  try {
+    const newStudent = await Student.create(req.body);
 
-  const studentId = Number(req.params.id);
+    res.status(201).json({
+      message: "Student added successfully",
+      student: newStudent
+    });
 
-  const { name, email, course } = req.body;
-
-  // Find the student
-  const student = students.find(
-    (student) => student.id === studentId
-  );
-
-  // Check whether student exists
-  if (!student) {
-    return res.status(404).json({
-      message: "Student not found"
+  } catch (error) {
+    res.status(400).json({
+      message: error.message
     });
   }
-
-  // Update student information
-  student.name = name;
-  student.email = email;
-  student.course = course;
-
-  res.status(200).json({
-    message: "Student updated successfully",
-    student: student
-  });
-
 });
 
-// DELETE API - Delete a student
-app.delete("/api/students/:id", (req, res) => {
+// PUT - Update a student
+app.put("/api/students/:id", async (req, res) => {
+  try {
+    const { name, email, age, gender, course, status } = req.body;
 
-  const studentId = Number(req.params.id);
+    const updatedStudent = await Student.findByIdAndUpdate(
+      req.params.id,
+      { name, email, age, gender, course, status },
+      { new: true, runValidators: true }
+    );
 
-  // Find student index
-  const studentIndex = students.findIndex(
-    (student) => student.id === studentId
-  );
+    if (!updatedStudent) {
+      return res.status(404).json({
+        message: "Student not found"
+      });
+    }
 
-  // Check whether student exists
-  if (studentIndex === -1) {
-    return res.status(404).json({
-      message: "Student not found"
+    res.status(200).json({
+      message: "Student updated successfully",
+      student: updatedStudent
+    });
+
+  } catch (error) {
+    res.status(400).json({
+      message: error.message
     });
   }
-
-  // Remove student from array
-  students.splice(studentIndex, 1);
-
-  res.status(200).json({
-    message: "Student deleted successfully"
-  });
-
 });
 
-// GET API - Get all students
-app.get("/api/students", (req, res) => {
-  res.status(200).json(students);
-});
+// DELETE - Delete a student
+app.delete("/api/students/:id", async (req, res) => {
+  try {
+    const deletedStudent = await Student.findByIdAndDelete(
+      req.params.id
+    );
 
-// Home route
-app.get("/", (req, res) => {
-  res.send("Student Management Backend is Running!");
+    if (!deletedStudent) {
+      return res.status(404).json({
+        message: "Student not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Student deleted successfully"
+    });
+
+  } catch (error) {
+    res.status(400).json({
+      message: error.message
+    });
+  }
 });
 
 // Start server after connecting to MongoDB
