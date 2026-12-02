@@ -49,6 +49,7 @@ function App() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("All");
+  const [editingStudent, setEditingStudent] = useState(null);
 
   function handleAddStudent(newStudent) {
     setStudents((prevStudents) => [newStudent, ...prevStudents]);
@@ -58,6 +59,10 @@ function App() {
     setStudents((prevStudents) =>
       prevStudents.filter((student) => student.id !== studentId)
     );
+
+    if (editingStudent && editingStudent.id === studentId) {
+      setEditingStudent(null);
+    }
   }
 
   const filteredStudents = students.filter((student) => {
@@ -83,6 +88,24 @@ function App() {
 
   const courses = [...new Set(students.map((student) => student.course))];
 
+  function handleEditStudent(student) {
+    setEditingStudent(student);
+  }
+
+  function handleUpdateStudent(updatedStudent) {
+    setStudents((prevStudents) =>
+      prevStudents.map((student) =>
+        student.id === updatedStudent.id ? updatedStudent : student
+      )
+    );
+
+    setEditingStudent(null);
+  }
+
+  function handleCancelEdit() {
+    setEditingStudent(null);
+  }
+
   return (
     <div className="app-container">
       <Navbar />
@@ -97,7 +120,12 @@ function App() {
           <StatsCard title="Courses" value={totalCourses} />
         </div>
 
-        <StudentForm onAddStudent={handleAddStudent} />
+        <StudentForm
+          onAddStudent={handleAddStudent}
+          onUpdateStudent={handleUpdateStudent}
+          editingStudent={editingStudent}
+          onCancelEdit={handleCancelEdit}
+        />
 
         <div className="student-controls">
           <input
@@ -124,6 +152,7 @@ function App() {
         <StudentTable
           students={filteredStudents}
           onDeleteStudent={handleDeleteStudent}
+          onEditStudent={handleEditStudent}
         />
       </main>
     </div>
