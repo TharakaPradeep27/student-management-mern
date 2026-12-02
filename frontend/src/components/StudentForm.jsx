@@ -1,114 +1,166 @@
+import { useState, useEffect } from "react";
 
-import { useState } from 'react';
-
-function StudentForm({ onAddStudent }) {
+function StudentForm({
+  onAddStudent,
+  onUpdateStudent,
+  editingStudent,
+  onCancelEdit
+}) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     age: "",
+    gender: "",
     course: "",
-    gender: ""
+    status: "Active"
   });
 
+  // Load selected student's data when editing
+  useEffect(() => {
+    if (editingStudent) {
+      setFormData({
+        name: editingStudent.name,
+        email: editingStudent.email,
+        age: editingStudent.age,
+        gender: editingStudent.gender,
+        course: editingStudent.course,
+        status: editingStudent.status
+      });
+    } else {
+      setFormData({
+        name: "",
+        email: "",
+        age: "",
+        gender: "",
+        course: "",
+        status: "Active"
+      });
+    }
+  }, [editingStudent]);
+
+  // Handle input changes
   function handleChange(e) {
     const { name, value } = e.target;
 
-    setFormData({
-      ...formData,
+    setFormData((prevData) => ({
+      ...prevData,
       [name]: value
-    });
+    }));
   }
 
+  // Handle form submission
   function handleSubmit(e) {
     e.preventDefault();
 
-    const newStudent = {
-      ...formData,
-      id: Date.now(),
-      age: Number(formData.age),
-      status: "Active"
-    };
+    if (editingStudent) {
+      const updatedStudent = {
+        ...editingStudent,
+        ...formData,
+        age: Number(formData.age)
+      };
 
-    onAddStudent(newStudent);
+      onUpdateStudent(updatedStudent);
+    } else {
+      const newStudent = {
+        id: Date.now(),
+        ...formData,
+        age: Number(formData.age)
+      };
 
+      onAddStudent(newStudent);
+    }
+
+    // Reset form
     setFormData({
       name: "",
       email: "",
       age: "",
+      gender: "",
       course: "",
-      gender: ""
+      status: "Active"
     });
   }
 
   return (
-    <div className="form-container">
-      <h2>Add New Student</h2>
+    <div className="student-form-container">
+      <h2>{editingStudent ? "Edit Student" : "Add New Student"}</h2>
 
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label>Name</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="Enter student name"
-            required
-          />
-        </div>
+      <form onSubmit={handleSubmit} className="student-form">
+        <input
+          type="text"
+          name="name"
+          placeholder="Student Name"
+          value={formData.name}
+          onChange={handleChange}
+          required
+        />
 
-        <div className="form-group">
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="Enter email"
-            required
-          />
-        </div>
+        <input
+          type="email"
+          name="email"
+          placeholder="Email Address"
+          value={formData.email}
+          onChange={handleChange}
+          required
+        />
 
-        <div className="form-group">
-          <label>Age</label>
-          <input
-            type="number"
-            name="age"
-            value={formData.age}
-            onChange={handleChange}
-            placeholder="Enter age"
-            required
-          />
-        </div>
+        <input
+          type="number"
+          name="age"
+          placeholder="Age"
+          value={formData.age}
+          onChange={handleChange}
+          required
+        />
 
-        <div className="form-group">
-          <label>Course</label>
-          <input
-            type="text"
-            name="course"
-            value={formData.course}
-            onChange={handleChange}
-            placeholder="Enter course"
-            required
-          />
-        </div>
+        <select
+          name="gender"
+          value={formData.gender}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
 
-        <div className="form-group">
-          <label>Gender</label>
-          <select
-            name="gender"
-            value={formData.gender}
-            onChange={handleChange}
-            required
+        <select
+          name="course"
+          value={formData.course}
+          onChange={handleChange}
+          required
+        >
+          <option value="">Select Course</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="Data Science">Data Science</option>
+          <option value="IT">IT</option>
+          <option value="Software Engineering">Software Engineering</option>
+        </select>
+
+        <select
+          name="status"
+          value={formData.status}
+          onChange={handleChange}
+          required
+        >
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+
+        <button type="submit">
+          {editingStudent ? "Update Student" : "Add Student"}
+        </button>
+
+        {editingStudent && (
+          <button
+            type="button"
+            onClick={onCancelEdit}
+            className="cancel-btn"
           >
-            <option value="">Select gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <button type="submit">Add Student</button>
+            Cancel Edit
+          </button>
+        )}
       </form>
     </div>
   );

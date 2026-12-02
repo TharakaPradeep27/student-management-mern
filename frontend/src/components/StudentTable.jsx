@@ -1,5 +1,8 @@
-
-function StudentTable({ students, onDeleteStudent }) {
+function StudentTable({
+  students,
+  onDeleteStudent,
+  onEditStudent
+}) {
   return (
     <div className="table-container">
       <h2>Recent Students</h2>
@@ -29,7 +32,15 @@ function StudentTable({ students, onDeleteStudent }) {
                 <td>{student.gender}</td>
                 <td>{student.course}</td>
                 <td>{student.status}</td>
-                <td>
+
+                <td className="action-buttons">
+                  <button
+                    className="edit-btn"
+                    onClick={() => onEditStudent(student)}
+                  >
+                    Edit
+                  </button>
+
                   <button
                     className="delete-btn"
                     onClick={() => onDeleteStudent(student.id)}
