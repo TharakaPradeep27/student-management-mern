@@ -43,7 +43,7 @@ function StudentTable({
 
                   <button
                     className="delete-btn"
-                    onClick={() => onDeleteStudent(student.id)}
+                    onClick={() => onDeleteStudent(student._id)}
                   >
                     Delete
                   </button>
