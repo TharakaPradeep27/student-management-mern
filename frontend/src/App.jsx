@@ -1,6 +1,9 @@
 
-import { useState } from 'react';
+import { useState , useEffect} from 'react';
+import axios from "axios";
 import './App.css';
+
+const API_URL = "http://localhost:5000/api/students";
 
 import Navbar from './components/Navbar';
 import StatsCard from './components/StatsCard';
@@ -8,52 +11,15 @@ import StudentTable from './components/StudentTable';
 import StudentForm from './components/StudentForm';
 
 function App() {
-  const [students, setStudents] = useState([
-    {
-      id: 1,
-      name: "Kamal Perera",
-      email: "kamal@gmail.com",
-      age: 22,
-      gender: "Male",
-      course: "Computer Science",
-      status: "Active"
-    },
-    {
-      id: 2,
-      name: "Nimal Silva",
-      email: "nimal@gmail.com",
-      age: 23,
-      gender: "Male",
-      course: "Data Science",
-      status: "Active"
-    },
-    {
-      id: 3,
-      name: "Amali Fernando",
-      email: "amali@gmail.com",
-      age: 21,
-      gender: "Female",
-      course: "IT",
-      status: "Inactive"
-    },
-    {
-      id: 4,
-      name: "Sahan Jay",
-      email: "sahan@gmail.com",
-      age: 24,
-      gender: "Male",
-      course: "Computer Science",
-      status: "Active"
-    }
-  ]);
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCourse, setSelectedCourse] = useState("All");
   const [editingStudent, setEditingStudent] = useState(null);
 
-  function handleAddStudent(newStudent) {
-    setStudents((prevStudents) => [newStudent, ...prevStudents]);
-  }
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleDeleteStudent(studentId) {
     setStudents((prevStudents) =>
@@ -106,6 +72,57 @@ function App() {
     setEditingStudent(null);
   }
 
+  useEffect(() => {
+  async function fetchStudents() {
+    try {
+      setLoading(true);
+
+      const response = await axios.get(API_URL);
+
+      setStudents(response.data);
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      setError("Failed to load students. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchStudents();
+}, []);
+
+const handleAddStudent = async (studentData) => {
+  try {
+    setIsSubmitting(true);
+    setError("");
+
+    const response = await axios.post(API_URL, studentData);
+
+    // Get the student saved in MongoDB
+    const savedStudent = response.data.student;
+
+    // Add the saved student to React state
+    setStudents((currentStudents) => [
+      ...currentStudents,
+      savedStudent
+    ]);
+
+    return true;
+
+  } catch (error) {
+    console.error("Error adding student:", error);
+
+    setError(
+      error.response?.data?.message || "Failed to add student"
+    );
+
+    return false;
+
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
   return (
     <div className="app-container">
       <Navbar />
@@ -148,12 +165,18 @@ function App() {
             ))}
           </select>
         </div>
+        
+        {loading && <p>Loading students...</p>}
 
-        <StudentTable
-          students={filteredStudents}
-          onDeleteStudent={handleDeleteStudent}
-          onEditStudent={handleEditStudent}
-        />
+        {error && <p>{error}</p>}
+
+        {!loading && !error && (
+          <StudentTable
+            students={filteredStudents}
+            onDeleteStudent={handleDeleteStudent}
+            onEditStudent={handleEditStudent}
+          />
+        )}
       </main>
     </div>
   );
