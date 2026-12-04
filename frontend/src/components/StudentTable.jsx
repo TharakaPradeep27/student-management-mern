@@ -1,7 +1,9 @@
 function StudentTable({
   students,
   onDeleteStudent,
-  onEditStudent
+  onEditStudent,
+  deletingStudentId,
+  isAdmin = false
 }) {
   return (
     <div className="table-container">
@@ -19,7 +21,7 @@ function StudentTable({
               <th>Gender</th>
               <th>Course</th>
               <th>Status</th>
-              <th>Action</th>
+              {isAdmin && <th>Action</th>}
             </tr>
           </thead>
 
@@ -33,21 +35,24 @@ function StudentTable({
                 <td>{student.course}</td>
                 <td>{student.status}</td>
 
-                <td className="action-buttons">
-                  <button
-                    className="edit-btn"
-                    onClick={() => onEditStudent(student)}
-                  >
-                    Edit
-                  </button>
+                {isAdmin && (
+                  <td className="action-buttons">
+                    <button
+                      className="edit-btn"
+                      onClick={() => onEditStudent(student)}
+                    >
+                      Edit
+                    </button>
 
-                  <button
-                    className="delete-btn"
-                    onClick={() => onDeleteStudent(student._id)}
-                  >
-                    Delete
-                  </button>
-                </td>
+                    <button
+                      className="delete-btn"
+                      onClick={() => onDeleteStudent(student._id)}
+                      disabled={deletingStudentId === student._id}
+                    >
+                      {deletingStudentId === student._id ? "Deleting..." : "Delete"}
+                    </button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
