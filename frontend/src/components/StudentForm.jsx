@@ -1,44 +1,34 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+
+const EMPTY_FORM = {
+  name: "",
+  email: "",
+  age: "",
+  gender: "",
+  course: "",
+  status: "Active"
+};
 
 function StudentForm({
   onAddStudent,
   onUpdateStudent,
   editingStudent,
-  onCancelEdit
+  onCancelEdit,
+  isSubmitting = false
 }) {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    age: "",
-    gender: "",
-    course: "",
-    status: "Active"
-  });
+  const [formData, setFormData] = useState(() =>
+    editingStudent
+      ? {
+          name: editingStudent.name,
+          email: editingStudent.email,
+          age: editingStudent.age,
+          gender: editingStudent.gender,
+          course: editingStudent.course,
+          status: editingStudent.status
+        }
+      : EMPTY_FORM
+  );
 
-  // Load selected student's data when editing
-  useEffect(() => {
-    if (editingStudent) {
-      setFormData({
-        name: editingStudent.name,
-        email: editingStudent.email,
-        age: editingStudent.age,
-        gender: editingStudent.gender,
-        course: editingStudent.course,
-        status: editingStudent.status
-      });
-    } else {
-      setFormData({
-        name: "",
-        email: "",
-        age: "",
-        gender: "",
-        course: "",
-        status: "Active"
-      });
-    }
-  }, [editingStudent]);
-
-  // Handle input changes
   function handleChange(e) {
     const { name, value } = e.target;
 
@@ -48,35 +38,21 @@ function StudentForm({
     }));
   }
 
-  // Handle form submission
   async function handleSubmit(e) {
     e.preventDefault();
 
-    let isSuccess = false;
+    const payload = {
+      ...formData,
+      age: Number(formData.age)
+    };
 
-    if (editingStudent) {
-      isSuccess = await onUpdateStudent(editingStudent._id, {
-        ...formData,
-        age: Number(formData.age)
-      });
-    } else {
-      isSuccess = await onAddStudent({
-        ...formData,
-        age: Number(formData.age)
-      });
-    }
+    const isSuccess = editingStudent
+      ? await onUpdateStudent(editingStudent._id, payload)
+      : await onAddStudent(payload);
 
     if (!isSuccess) return;
 
-    // Reset form
-    setFormData({
-      name: "",
-      email: "",
-      age: "",
-      gender: "",
-      course: "",
-      status: "Active"
-    });
+    setFormData(EMPTY_FORM);
   }
 
   return (
@@ -146,8 +122,14 @@ function StudentForm({
           <option value="Inactive">Inactive</option>
         </select>
 
-        <button type="submit">
-          {editingStudent ? "Update Student" : "Add Student"}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? editingStudent
+              ? "Updating..."
+              : "Adding..."
+            : editingStudent
+              ? "Update Student"
+              : "Add Student"}
         </button>
 
         {editingStudent && (
@@ -155,6 +137,7 @@ function StudentForm({
             type="button"
             onClick={onCancelEdit}
             className="cancel-btn"
+            disabled={isSubmitting}
           >
             Cancel Edit
           </button>
