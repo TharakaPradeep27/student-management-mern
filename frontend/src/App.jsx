@@ -23,10 +23,10 @@ function App() {
 
   function handleDeleteStudent(studentId) {
     setStudents((prevStudents) =>
-      prevStudents.filter((student) => student.id !== studentId)
+      prevStudents.filter((student) => student._id !== studentId)
     );
 
-    if (editingStudent && editingStudent.id === studentId) {
+    if (editingStudent && editingStudent._id === studentId) {
       setEditingStudent(null);
     }
   }
@@ -56,16 +56,6 @@ function App() {
 
   function handleEditStudent(student) {
     setEditingStudent(student);
-  }
-
-  function handleUpdateStudent(updatedStudent) {
-    setStudents((prevStudents) =>
-      prevStudents.map((student) =>
-        student.id === updatedStudent.id ? updatedStudent : student
-      )
-    );
-
-    setEditingStudent(null);
   }
 
   function handleCancelEdit() {
@@ -123,6 +113,43 @@ const handleAddStudent = async (studentData) => {
   }
 };
 
+const handleUpdateStudent = async (id, updatedData) => {
+  try {
+    setIsSubmitting(true);
+    setError("");
+
+    const response = await axios.put(
+      `${API_URL}/${id}`,
+      updatedData
+    );
+
+    const updatedStudent = response.data.student;
+
+    // Update the student in React state
+    setStudents((currentStudents) =>
+      currentStudents.map((student) =>
+        student._id === id ? updatedStudent : student
+      )
+    );
+
+    setEditingStudent(null);
+
+    return true;
+
+  } catch (error) {
+    console.error("Error updating student:", error);
+
+    setError(
+      error.response?.data?.message || "Failed to update student"
+    );
+
+    return false;
+
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+
   return (
     <div className="app-container">
       <Navbar />
@@ -170,7 +197,7 @@ const handleAddStudent = async (studentData) => {
 
         {error && <p>{error}</p>}
 
-        {!loading && !error && (
+        {!loading && (
           <StudentTable
             students={filteredStudents}
             onDeleteStudent={handleDeleteStudent}

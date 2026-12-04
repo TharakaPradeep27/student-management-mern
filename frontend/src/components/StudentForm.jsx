@@ -49,26 +49,24 @@ function StudentForm({
   }
 
   // Handle form submission
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
+    let isSuccess = false;
+
     if (editingStudent) {
-      const updatedStudent = {
-        ...editingStudent,
+      isSuccess = await onUpdateStudent(editingStudent._id, {
         ...formData,
         age: Number(formData.age)
-      };
-
-      onUpdateStudent(updatedStudent);
+      });
     } else {
-      const newStudent = {
-        id: Date.now(),
+      isSuccess = await onAddStudent({
         ...formData,
         age: Number(formData.age)
-      };
-
-      onAddStudent(newStudent);
+      });
     }
+
+    if (!isSuccess) return;
 
     // Reset form
     setFormData({
