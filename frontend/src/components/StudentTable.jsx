@@ -25,7 +25,7 @@ function StudentTable({
 
           <tbody>
             {students.map((student) => (
-              <tr key={student.id}>
+              <tr key={student._id}>
                 <td>{student.name}</td>
                 <td>{student.email}</td>
                 <td>{student.age}</td>
