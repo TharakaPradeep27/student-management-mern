@@ -21,15 +21,8 @@ function App() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleDeleteStudent(studentId) {
-    setStudents((prevStudents) =>
-      prevStudents.filter((student) => student._id !== studentId)
-    );
-
-    if (editingStudent && editingStudent._id === studentId) {
-      setEditingStudent(null);
-    }
-  }
+  const [deletingStudentId, setDeletingStudentId] = useState(null);
+  const [actionError, setActionError] = useState("");
 
   const filteredStudents = students.filter((student) => {
     const matchesSearch = student.name
@@ -150,6 +143,42 @@ const handleUpdateStudent = async (id, updatedData) => {
   }
 };
 
+
+const handleDeleteStudent = async (id) => {
+  try {
+    setDeletingStudentId(id);
+    setActionError("");
+
+    // Send DELETE request to backend
+    await axios.delete(`${API_URL}/${id}`);
+
+    // Remove deleted student from React state
+    setStudents((currentStudents) =>
+      currentStudents.filter(
+        (student) => student._id !== id
+      )
+    );
+
+    if (editingStudent && editingStudent._id === id) {
+      setEditingStudent(null);
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error("Error deleting student:", error);
+
+    setActionError(
+      error.response?.data?.message || "Failed to delete student"
+    );
+
+    return false;
+
+  } finally {
+    setDeletingStudentId(null);
+  }
+};
+
   return (
     <div className="app-container">
       <Navbar />
@@ -196,6 +225,8 @@ const handleUpdateStudent = async (id, updatedData) => {
         {loading && <p>Loading students...</p>}
 
         {error && <p>{error}</p>}
+
+        {actionError && <p>{actionError}</p>}
 
         {!loading && (
           <StudentTable
